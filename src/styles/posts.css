@@ -1,0 +1,130 @@
+@import './base.css';
+
+.posts-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 75% 18%, rgba(74, 46, 128, 0.22), transparent 28%),
+    radial-gradient(circle at 12% 70%, rgba(20, 88, 114, 0.16), transparent 28%),
+    #02050b;
+}
+
+.posts-topbar {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 clamp(1.2rem, 5vw, 5rem);
+  border-bottom: 1px solid rgba(101, 239, 255, 0.2);
+  background: rgba(2, 5, 11, 0.8);
+  backdrop-filter: blur(16px);
+}
+
+.posts-brand {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: .75rem;
+  letter-spacing: .12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.posts-brand span { color: var(--cyan); }
+
+.posts-topbar nav {
+  display: flex;
+  gap: 1.4rem;
+}
+
+.posts-topbar nav a {
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: .65rem;
+  letter-spacing: .1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.posts-topbar nav a[aria-current='page'] { color: var(--cyan-strong); }
+
+.posts-main {
+  width: min(850px, calc(100% - 2.4rem));
+  margin: 0 auto;
+  padding: clamp(4rem, 10vw, 8rem) 0 7rem;
+}
+
+.posts-intro {
+  padding-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+.posts-intro h1 {
+  margin: .5rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9vw, 7rem);
+  font-weight: 600;
+  letter-spacing: .08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.posts-intro > p:last-child {
+  color: var(--muted);
+  font-size: 1.12rem;
+}
+
+.posts-main section {
+  padding-top: 2.4rem;
+  border-top: 1px solid rgba(101, 239, 255, 0.2);
+}
+
+.posts-main h2 {
+  color: var(--cyan-strong);
+  font-family: var(--font-ui);
+  font-size: .72rem;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.posts-list {
+  display: grid;
+  gap: .8rem;
+  padding: 1rem 0 0;
+  list-style: none;
+}
+
+.post-empty,
+.post-entry {
+  padding: 1.4rem 0;
+  border-bottom: 1px solid rgba(101, 239, 255, 0.16);
+  color: var(--muted);
+}
+
+.post-entry a {
+  color: var(--text);
+  font-size: 1.35rem;
+}
+
+.post-entry time {
+  display: block;
+  color: var(--amber);
+  font-family: var(--font-ui);
+  font-size: .65rem;
+}
+
+.return-link {
+  display: inline-block;
+  margin-top: 3rem;
+  font-family: var(--font-ui);
+  font-size: .7rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.posts-footer {
+  padding: 2rem 1.2rem 4rem;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: .65rem;
+  text-align: center;
+}

@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "Cosmic Crusader",
+  "short_name": "Cosmic",
+  "description": "Interactive portfolio of Cosmic Crusader, a developer and CTF player from Hong Kong.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#02070d",
+  "theme_color": "#02070d",
+  "categories": ["portfolio", "developer tools"]
+}

@@ -1,152 +1,289 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cosmic Crusader</title>
-  <meta name="description" content="Developer and CTF player from Hong Kong.">
-  <meta name="author" content="Cosmic Crusader">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Cosmic Crusader — Developer and CTFer</title>
+    <meta
+      name="description"
+      content="Hi! I'm CosmicCrusader [Edwin Chan], a competitive programmer and CTF player from Hong Kong :)"
+    />
+    <meta name="author" content="Cosmic Crusader" />
+    <meta name="theme-color" content="#030711" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://portfolio.mycosmic.dev/" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='8' fill='%235ff7ff'/%3E%3Cpath d='M50 6v28M50 66v28M6 50h28M66 50h28M19 19l20 20M61 61l20 20M81 19L61 39M39 61L19 81' stroke='%23eafcff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
 
-  <!-- OpenGraph -->
-  <meta property="og:title" content="Cosmic Crusader">
-  <meta property="og:description" content="Developer and CTF player from Hong Kong.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://mycosmic.dev/">
+    <meta property="og:title" content="Cosmic Crusader" />
+    <meta property="og:description" content="Developer and CTF player from Hong Kong." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://portfolio.mycosmic.dev/" />
+    <meta property="og:image" content="https://portfolio.mycosmic.dev/og-image.png" />
+    <meta property="og:image:width" content="1730" />
+    <meta property="og:image:height" content="909" />
+    <meta property="og:image:alt" content="Cosmic Crusader solar-system portfolio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cosmic Crusader" />
+    <meta name="twitter:description" content="Developer and CTF player from Hong Kong." />
+    <meta name="twitter:image" content="https://portfolio.mycosmic.dev/og-image.png" />
 
-  <!-- Favicon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✿</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Orbitron:wght@500;600;700&amp;family=Oxanium:wght@300;400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <!--PORTFOLIO_JSONLD-->
+  </head>
+  <body>
+    <a class="skip-link" href="#accessible-portfolio">Skip to portfolio content</a>
 
-  <!-- Google Fonts: Architects Daughter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&display=swap" rel="stylesheet">
+    <div id="app-shell" class="app-shell" aria-label="Interactive solar-system portfolio">
+      <canvas id="space-canvas" aria-label="Interactive 3D solar system"></canvas>
+      <div class="cosmic-grain" aria-hidden="true"></div>
 
-  <link rel="stylesheet" href="style.css">
+      <section id="loading-screen" class="loading-screen" aria-live="polite" aria-busy="true">
+        <div class="loader-orbit" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="loading-copy">
+          <p class="system-label">SCOUT SYSTEM // INITIALIZING</p>
+          <h1>Cosmic Crusader</h1>
+          <p id="loading-status">Preparing the navigation core…</p>
+          <div
+            id="loading-progress"
+            class="loading-progress"
+            role="progressbar"
+            aria-label="Loading progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span id="loading-progress-bar"></span>
+          </div>
+          <div class="loading-controls" aria-label="Controls preview">
+            <span>WASD · FLY</span><span>MOUSE · STEER</span><span>E · INSPECT</span>
+          </div>
+          <button id="loading-fallback" class="text-button" type="button" hidden>
+            Continue with the 2D portfolio
+          </button>
+        </div>
+      </section>
 
-  <!-- Inline critical font-face as fallback in case Google Fonts is slow -->
-  <style>
-    /* Prevent FOIT: show text immediately, swap when font loads */
-    body { font-display: swap; }
-  </style>
-</head>
-<body>
-  <a href="#main" class="skip-link">Skip to content</a>
+      <section id="intro-screen" class="intro-screen" aria-labelledby="intro-title" hidden>
+        <div class="intro-content">
+          <p class="system-label">NAVIGATION ONLINE</p>
+          <h2 id="intro-title">Cosmic Crusader</h2>
+          <p class="intro-identity">developer and ctfer</p>
+          <p class="intro-summary">
+            Pilot a scout ship through my projects, achievements, writing, and contact network.
+          </p>
+          <div class="intro-actions">
+            <button id="launch-button" class="primary-button" type="button">
+              <span aria-hidden="true">▶</span> Launch
+            </button>
+            <button id="menu-explore-button" class="secondary-button" type="button">
+              Explore with menu
+            </button>
+          </div>
+          <button id="skip-intro-button" class="text-button" type="button">Skip intro</button>
+        </div>
+        <div class="intro-coordinate" aria-hidden="true">22.3193° N · 114.1694° E</div>
+      </section>
 
-  <!-- Navigation bar -->
-  <nav class="nav-bar" aria-label="Main navigation">
-    <div class="nav-container">
-      <a href="./" class="nav-link active">home</a>
-      <a href="./posts.html" class="nav-link">posts</a>
+      <div id="game-ui" class="game-ui" hidden>
+        <header class="hud-top">
+          <a href="/?destination=home" class="brand-lockup" data-destination-link="home">
+            <span class="brand-compass" aria-hidden="true"></span>
+            <span>
+              <strong>Cosmic Crusader</strong>
+              <small id="location-subtitle">developer and ctfer</small>
+            </span>
+          </a>
+          <div class="hud-top-actions">
+            <button class="hud-button guided-indicator" id="guided-toggle" type="button" aria-pressed="false">
+              Guided mode
+            </button>
+            <button class="hud-button" id="top-menu-button" type="button" aria-controls="menu-drawer">
+              Menu <span aria-hidden="true">☰</span>
+            </button>
+          </div>
+        </header>
 
-    </div>
-  </nav>
+        <aside class="telemetry-panel" aria-label="Flight telemetry">
+          <div class="telemetry-row">
+            <span class="telemetry-icon" aria-hidden="true">⌖</span>
+            <span><small>Current location</small><strong id="current-location">Deep space</strong></span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-icon" aria-hidden="true">↗</span>
+            <span><small>Destination</small><strong id="destination-name">None</strong></span>
+          </div>
+          <div class="telemetry-meter">
+            <div><small>Speed</small><strong id="speed-value">0</strong></div>
+            <span class="meter-track"><span id="speed-meter"></span></span>
+          </div>
+          <div class="telemetry-meter">
+            <div><small>Boost</small><strong id="boost-value">100%</strong></div>
+            <span class="meter-track"><span id="boost-meter"></span></span>
+          </div>
+          <p id="autopilot-state" class="autopilot-state" hidden>AUTOPILOT ENGAGED</p>
+        </aside>
 
-  <!-- Theme toggle button -->
-  <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" aria-pressed="true">
-    <i data-lucide="sun" class="icon-sun" aria-hidden="true"></i>
-    <i data-lucide="moon" class="icon-moon" aria-hidden="true"></i>
-  </button>
+        <div id="target-reticle" class="target-reticle" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><span></span>
+        </div>
 
-  <main id="main">
-    <header class="intro">
-      <div class="doodle" aria-hidden="true">✿</div>
-      <h1 id="site-name">Cosmic Crusader</h1>
-      <p class="identity" id="site-identity">developer and ctfer</p>
-      <p class="bio" id="site-bio">
-        Hi! I'm CosmicCrusader [Edwin Chan], a competitive programmer and CTF player from Hong Kong :)
-      </p>
-      <div class="now-card" id="site-now">
-        <span class="now-label">now —</span> ctfing with <a href="https://b6a.black/" target="_blank" rel="noopener">Black Bauhinia</a> and <a href="https://m4rc0th3d0g-ctrl.github.io/marcothedog.github.io/" target="_blank" rel="noopener">Marco The Dog</a>
+        <div id="nearby-prompt" class="nearby-prompt" hidden>
+          <span class="scan-status">SCANNING</span>
+          <strong id="nearby-name">Projects</strong>
+          <span id="nearby-distance">0m</span>
+          <button id="inspect-button" type="button"><kbd>E</kbd> Inspect</button>
+        </div>
+
+        <aside class="radar" aria-label="Solar-system radar">
+          <div class="radar-face">
+            <span class="radar-sweep"></span>
+            <span class="radar-ship" aria-hidden="true">▲</span>
+            <button class="radar-marker radar-about" data-waypoint="about" aria-label="Set About as destination"></button>
+            <button class="radar-marker radar-projects" data-waypoint="projects" aria-label="Set Projects as destination"></button>
+            <button class="radar-marker radar-achievements" data-waypoint="achievements" aria-label="Set Achievements as destination"></button>
+            <button class="radar-marker radar-writing" data-waypoint="writing" aria-label="Set Writing as destination"></button>
+            <button class="radar-marker radar-contact" data-waypoint="contact" aria-label="Set Contact as destination"></button>
+          </div>
+          <p><span id="radar-destination">NO WAYPOINT</span><span id="radar-distance">—</span></p>
+        </aside>
+
+        <nav class="hud-nav" aria-label="Experience controls">
+          <button id="map-button" type="button"><span aria-hidden="true">◇</span> Map <kbd>M</kbd></button>
+          <button id="nav-menu-button" type="button"><span aria-hidden="true">☰</span> Menu</button>
+          <button id="sound-button" type="button" aria-pressed="false"><span aria-hidden="true">◖</span> Sound</button>
+          <button id="graphics-button" type="button"><span aria-hidden="true">▣</span> Graphics</button>
+          <button id="accessibility-button" type="button"><span aria-hidden="true">◎</span> Accessibility</button>
+        </nav>
+
+        <div id="mobile-controls" class="mobile-controls" aria-label="Touch flight controls">
+          <div id="touch-joystick" class="touch-joystick" role="group" aria-label="Virtual movement joystick">
+            <span id="joystick-thumb"></span>
+          </div>
+          <div class="touch-actions">
+            <button id="touch-boost" type="button">Boost</button>
+            <button id="touch-brake" type="button">Brake</button>
+            <button id="touch-inspect" type="button">Inspect</button>
+          </div>
+          <button id="touch-camera" class="touch-utility" type="button">Cam</button>
+          <button id="touch-map" class="touch-utility" type="button">Map</button>
+        </div>
+
+        <div class="controls-hint" id="controls-hint" role="status">
+          <button id="close-controls-hint" aria-label="Dismiss controls tutorial" type="button">×</button>
+          <strong>Flight controls</strong>
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly</span>
+          <span>Mouse steer</span>
+          <span><kbd>Q</kbd>/<kbd>E</kbd> roll</span>
+          <span><kbd>Shift</kbd> boost</span>
+          <span><kbd>Space</kbd> brake</span>
+          <span><kbd>F</kbd> camera</span>
+          <span><kbd>R</kbd> reset</span>
+        </div>
       </div>
-    </header>
 
-    <hr class="sep" aria-hidden="true">
+      <aside id="menu-drawer" class="menu-drawer" aria-labelledby="menu-title" aria-hidden="true" inert>
+        <div class="drawer-header">
+          <div><p class="system-label">SOLAR DIRECTORY</p><h2 id="menu-title">Explore</h2></div>
+          <button class="icon-button" data-close-menu type="button" aria-label="Close menu">×</button>
+        </div>
+        <p>Open any section directly, or set it as your flight destination.</p>
+        <nav id="destination-menu" class="destination-menu" aria-label="Portfolio destinations"></nav>
+        <div class="drawer-footer">
+          <button id="reopen-tutorial" class="text-button" type="button">Show controls</button>
+          <button id="open-fallback" class="text-button" type="button">Use 2D portfolio</button>
+        </div>
+      </aside>
+      <button id="menu-scrim" class="menu-scrim" type="button" aria-label="Close menu" hidden></button>
 
-    <section class="projects" aria-labelledby="projects-heading">
-      <h2 id="projects-heading">Projects</h2>
-      <ul class="project-list" id="project-list">
-        <!-- Rendered from content.json by hydrate.js -->
-      </ul>
-    </section>
+      <dialog id="content-dialog" class="content-dialog" aria-labelledby="content-title">
+        <div class="dialog-frame">
+          <header class="dialog-header">
+            <p id="content-kicker" class="system-label">DESTINATION // PROFILE</p>
+            <button class="icon-button" data-close-dialog type="button" aria-label="Close information panel">×</button>
+          </header>
+          <div class="content-layout">
+            <nav id="content-selector" class="content-selector" aria-label="Items in this destination"></nav>
+            <article id="content-body" class="content-body" tabindex="0">
+              <h2 id="content-title">About</h2>
+            </article>
+          </div>
+          <footer class="dialog-footer">Use <kbd>↑</kbd> <kbd>↓</kbd> to browse · <kbd>Esc</kbd> to close</footer>
+        </div>
+      </dialog>
 
-    <hr class="sep" aria-hidden="true">
+      <dialog id="map-dialog" class="map-dialog" aria-labelledby="map-title">
+        <div class="dialog-frame">
+          <header class="dialog-header">
+            <div><p class="system-label">NAVIGATION // SYSTEM MAP</p><h2 id="map-title">Select a destination</h2></div>
+            <button class="icon-button" data-close-map type="button" aria-label="Close map">×</button>
+          </header>
+          <div class="system-map" aria-hidden="true">
+            <span class="map-sun"></span>
+            <span class="map-orbit map-orbit-1"></span>
+            <span class="map-orbit map-orbit-2"></span>
+            <span class="map-orbit map-orbit-3"></span>
+            <span class="map-orbit map-orbit-4"></span>
+            <span class="map-orbit map-orbit-5"></span>
+          </div>
+          <div id="map-destinations" class="map-destinations"></div>
+        </div>
+      </dialog>
 
-    <section class="achievements" aria-labelledby="achievements-heading">
-      <h2 id="achievements-heading">Achievements</h2>
-      <ul class="achievement-list" id="achievement-list">
-        <!-- Rendered from content.json by hydrate.js -->
-      </ul>
-    </section>
+      <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+        <form method="dialog" class="dialog-frame">
+          <header class="dialog-header">
+            <div><p id="settings-kicker" class="system-label">SYSTEM // SETTINGS</p><h2 id="settings-title">Experience settings</h2></div>
+            <button class="icon-button" value="close" type="submit" aria-label="Close settings">×</button>
+          </header>
+          <div class="settings-grid">
+            <label>
+              Graphics quality
+              <select id="quality-select">
+                <option value="auto">Auto</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <label class="toggle-row"><input id="postprocessing-toggle" type="checkbox" checked /> Postprocessing</label>
+            <label class="toggle-row"><input id="reduced-motion-toggle" type="checkbox" /> Reduced motion</label>
+            <label class="toggle-row"><input id="camera-motion-toggle" type="checkbox" /> Reduce camera movement</label>
+            <label class="toggle-row"><input id="contrast-toggle" type="checkbox" /> High contrast</label>
+            <label class="toggle-row"><input id="guided-settings-toggle" type="checkbox" /> Guided exploration</label>
+          </div>
+          <button id="settings-fallback" class="secondary-button" type="button">Bypass 3D experience</button>
+        </form>
+      </dialog>
+    </div>
 
-    <hr class="sep" aria-hidden="true">
+    <main id="accessible-portfolio" class="accessible-portfolio">
+      <div class="fallback-topbar">
+        <a class="fallback-brand" href="/">Cosmic Crusader</a>
+        <nav aria-label="Portfolio navigation">
+          <a href="#about">About</a><a href="#projects">Projects</a><a href="#achievements">Achievements</a><a href="#writing">Writing</a><a href="#contact">Contact</a>
+        </nav>
+        <button id="return-to-space" type="button" hidden>Return to 3D</button>
+      </div>
+      <!--PORTFOLIO_FALLBACK-->
+    </main>
 
-    <section class="writing" aria-labelledby="writing-heading">
-      <h2 id="writing-heading">Writing</h2>
-      <p class="writing-placeholder" id="writing-list">CTF notes, macOS projects, and random engineering thoughts will land here.</p>
-    </section>
-
-    <hr class="sep" aria-hidden="true">
-
-    <section class="contact" aria-labelledby="contact-heading">
-      <h2 id="contact-heading">Find me</h2>
-      <ul class="link-list" id="link-list">
-        <li><a href="mailto:edwinchansjps@gmail.com">email</a></li>
-        <li><a href="https://github.com/CosmicCrusader23" target="_blank" rel="noopener">github</a></li>
-        <li><a href="https://www.youtube.com/@Edgelord511" target="_blank" rel="noopener">youtube</a></li>
-      </ul>
-    </section>
-  </main>
-
-  <footer>
-    <p>
-      <span class="footer-year">2026</span>
-      <span class="footer-sep" aria-hidden="true">·</span>
-      <span class="footer-line" id="footer-line">© 2026 Cosmic Crusader.</span>
-    </p>
-  </footer>
-
-  <!-- Theme toggle script -->
-  <script>
-    (function() {
-      const html = document.documentElement;
-      const toggle = document.getElementById('theme-toggle');
-      if (!toggle) return;
-
-      function setButtonState(isDark) {
-        html.classList.toggle('light', !isDark);
-        toggle.classList.toggle('is-dark', isDark);
-        toggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-        toggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-      }
-
-      // Check for saved theme preference or default to dark
-      const savedTheme = localStorage.getItem('theme');
-      const defaultDark = !savedTheme || savedTheme === 'dark';
-
-      // Apply initial theme (default to dark)
-      html.classList.toggle('dark', defaultDark);
-      html.classList.toggle('light', !defaultDark);
-      setButtonState(html.classList.contains('dark'));
-
-      // Toggle theme on button click
-      toggle.addEventListener('click', function() {
-        html.classList.toggle('dark');
-        const isDark = html.classList.contains('dark');
-        html.classList.toggle('light', !isDark);
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        setButtonState(isDark);
-
-        // tactile animation
-        toggle.animate(
-          [ { transform: 'rotate(0deg)' }, { transform: 'rotate(180deg)' }, { transform: 'rotate(0deg)' } ],
-          { duration: 360, easing: 'cubic-bezier(.25,.46,.45,.94)' }
-        );
-      });
-    })();
-  </script>
-
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();</script>
-  <script src="hydrate.js"></script>
-</body>
+    <noscript>
+      <style>
+        #app-shell { display: none !important; }
+        #accessible-portfolio { display: block !important; }
+      </style>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
