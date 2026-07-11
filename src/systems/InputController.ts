@@ -9,6 +9,7 @@ export interface InputState {
   rollRight: boolean;
   boost: boolean;
   brake: boolean;
+  fire: boolean;
   touchYaw: number;
   touchThrust: number;
 }
@@ -26,6 +27,7 @@ const emptyState = (): InputState => ({
   rollRight: false,
   boost: false,
   brake: false,
+  fire: false,
   touchYaw: 0,
   touchThrust: 0,
 });
@@ -39,6 +41,10 @@ export class InputController {
   private mouseYaw = 0;
   private mousePitch = 0;
   private thrustTap = 0;
+  private keyFire = false;
+  private mouseFire = false;
+  private touchFire = false;
+  private firePulse = false;
   private readonly actions = new Set<ActionName>();
   private touchLookPointer: number | null = null;
   private touchLookX = 0;
@@ -48,8 +54,11 @@ export class InputController {
     window.addEventListener('keydown', this.onKeyDown, { passive: false });
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('blur', this.reset);
+    window.addEventListener('mouseup', this.onWindowMouseUp);
     document.addEventListener('mousemove', this.onMouseMove);
+    document.addEventListener('pointerlockchange', this.onPointerLockChange);
     canvas.addEventListener('click', this.requestPointerLock);
+    canvas.addEventListener('mousedown', this.onCanvasMouseDown);
     canvas.addEventListener('pointerdown', this.onCanvasPointerDown);
     canvas.addEventListener('pointermove', this.onCanvasPointerMove);
     canvas.addEventListener('pointerup', this.onCanvasPointerUp);
@@ -71,6 +80,12 @@ export class InputController {
   consumeAction(action: ActionName): boolean {
     const queued = this.actions.has(action);
     this.actions.delete(action);
+    return queued;
+  }
+
+  consumeFirePulse(): boolean {
+    const queued = this.firePulse;
+    this.firePulse = false;
     return queued;
   }
 
@@ -101,12 +116,21 @@ export class InputController {
     this.state.brake = active;
   }
 
+  setTouchFire(active: boolean): void {
+    this.touchFire = active;
+    if (active) this.firePulse = true;
+    this.syncFireState();
+  }
+
   dispose(): void {
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
     window.removeEventListener('blur', this.reset);
+    window.removeEventListener('mouseup', this.onWindowMouseUp);
     document.removeEventListener('mousemove', this.onMouseMove);
+    document.removeEventListener('pointerlockchange', this.onPointerLockChange);
     this.canvas.removeEventListener('click', this.requestPointerLock);
+    this.canvas.removeEventListener('mousedown', this.onCanvasMouseDown);
     this.canvas.removeEventListener('pointerdown', this.onCanvasPointerDown);
     this.canvas.removeEventListener('pointermove', this.onCanvasPointerMove);
     this.canvas.removeEventListener('pointerup', this.onCanvasPointerUp);
@@ -144,6 +168,11 @@ export class InputController {
       case 'ShiftLeft':
       case 'ShiftRight': this.state.boost = true; break;
       case 'Space': this.state.brake = true; event.preventDefault(); break;
+      case 'KeyX':
+        this.keyFire = true;
+        if (!event.repeat) this.firePulse = true;
+        this.syncFireState();
+        break;
       case 'KeyM': this.actions.add('map'); break;
       case 'KeyF': this.actions.add('camera'); break;
       case 'KeyR': this.actions.add('reset'); break;
@@ -165,6 +194,10 @@ export class InputController {
       case 'ShiftLeft':
       case 'ShiftRight': this.state.boost = false; break;
       case 'Space': this.state.brake = false; break;
+      case 'KeyX':
+        this.keyFire = false;
+        this.syncFireState();
+        break;
       default: break;
     }
   };
@@ -178,6 +211,27 @@ export class InputController {
   private readonly requestPointerLock = (): void => {
     if (!this.enabled || matchMedia('(pointer: coarse)').matches) return;
     void this.canvas.requestPointerLock();
+  };
+
+  private readonly onCanvasMouseDown = (event: MouseEvent): void => {
+    if (!this.enabled || event.button !== 0) return;
+    event.preventDefault();
+    this.firePulse = true;
+    if (document.pointerLockElement !== this.canvas) return;
+    this.mouseFire = true;
+    this.syncFireState();
+  };
+
+  private readonly onWindowMouseUp = (event: MouseEvent): void => {
+    if (event.button !== 0) return;
+    this.mouseFire = false;
+    this.syncFireState();
+  };
+
+  private readonly onPointerLockChange = (): void => {
+    if (document.pointerLockElement === this.canvas) return;
+    this.mouseFire = false;
+    this.syncFireState();
   };
 
   private readonly onCanvasPointerDown = (event: PointerEvent): void => {
@@ -205,5 +259,13 @@ export class InputController {
     this.mouseYaw = 0;
     this.mousePitch = 0;
     this.thrustTap = 0;
+    this.keyFire = false;
+    this.mouseFire = false;
+    this.touchFire = false;
+    this.firePulse = false;
   };
+
+  private syncFireState(): void {
+    this.state.fire = this.enabled && (this.keyFire || this.mouseFire || this.touchFire);
+  }
 }

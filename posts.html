@@ -6,9 +6,9 @@
     <title>Posts — Cosmic Crusader</title>
     <meta name="description" content="Writeups and posts by Cosmic Crusader" />
     <meta name="author" content="Cosmic Crusader" />
-    <meta name="theme-color" content="#030711" />
+    <meta name="theme-color" content="#06080c" />
     <link rel="canonical" href="https://portfolio.mycosmic.dev/posts.html" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
     <meta property="og:title" content="Posts — Cosmic Crusader" />
     <meta property="og:description" content="Writeups and posts" />
     <meta property="og:type" content="website" />
@@ -21,17 +21,17 @@
     <meta name="twitter:image" content="https://portfolio.mycosmic.dev/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Orbitron:wght@500;600&amp;family=Oxanium:wght@300;400;500&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet" />
   </head>
   <body class="posts-page">
     <a class="skip-link" href="#main">Skip to posts</a>
     <header class="posts-topbar">
-      <a href="/" class="posts-brand"><span aria-hidden="true">✦</span> Cosmic Crusader</a>
-      <nav aria-label="Main navigation"><a href="/">Explore</a><a href="/posts.html" aria-current="page">Posts</a></nav>
+      <a href="%BASE_URL%" class="posts-brand"><span aria-hidden="true">✦</span> Cosmic Crusader</a>
+      <nav aria-label="Main navigation"><a href="%BASE_URL%">Explore</a><a href="%BASE_URL%posts.html" aria-current="page">Posts</a></nav>
     </header>
     <main id="main" class="posts-main">
       <header class="posts-intro">
-        <p class="system-label">ARCHIVE PLANET // WRITING</p>
+        <p class="system-label">Writing archive</p>
         <h1>Posts</h1>
         <p>Thoughts, writeups, and other things I've written.</p>
       </header>
@@ -39,7 +39,7 @@
         <h2 id="all-posts-heading">All posts</h2>
         <ul class="posts-list"><!--POSTS_CONTENT--></ul>
       </section>
-      <a class="return-link" href="/?destination=writing">← Return to the solar system</a>
+      <a class="return-link" href="%BASE_URL%?destination=writing">← Return to the solar system</a>
     </main>
     <footer class="posts-footer">© 2026 Cosmic Crusader.</footer>
     <script type="module" src="/src/posts.ts"></script>

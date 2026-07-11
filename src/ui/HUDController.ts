@@ -3,6 +3,12 @@ import type { FlightTelemetry, Interactable, NearbyTarget } from '../core/types'
 import { destinations } from '../data/portfolio';
 import { requiredElement } from '../utils/dom';
 import { clamp01 } from '../systems/math';
+import { FLIGHT_TUNING, normalizeSpeedLimit } from '../config/tuning';
+
+export interface HUDControllerOptions {
+  speedLimit?: number;
+  onSpeedLimitChange?: (speedLimit: number) => void;
+}
 
 export class HUDController {
   private readonly currentLocation = requiredElement<HTMLElement>('current-location');
@@ -19,6 +25,8 @@ export class HUDController {
   private readonly radarDestination = requiredElement<HTMLElement>('radar-destination');
   private readonly radarDistance = requiredElement<HTMLElement>('radar-distance');
   private readonly locationSubtitle = requiredElement<HTMLElement>('location-subtitle');
+  private readonly speedLimitInput = document.querySelector<HTMLInputElement>('#speed-limit');
+  private readonly speedLimitValue = document.querySelector<HTMLElement>('#speed-limit-value');
   private readonly markerLayer = document.createElement('div');
   private readonly markerPosition = new Vector3();
   private readonly worldPosition = new Vector3();
@@ -28,7 +36,9 @@ export class HUDController {
   constructor(
     destinationTargets: readonly Interactable[],
     onWaypoint: (target: Interactable) => void,
+    private readonly options: HUDControllerOptions = {},
   ) {
+    this.configureSpeedLimitControl(options.speedLimit ?? FLIGHT_TUNING.maxSpeed);
     this.markerLayer.className = 'world-markers';
     this.markerLayer.setAttribute('aria-label', 'Visible portfolio destinations');
     requiredElement<HTMLElement>('game-ui').append(this.markerLayer);
@@ -64,6 +74,15 @@ export class HUDController {
     button.classList.toggle('is-active', enabled);
   }
 
+  setSpeedLimit(speedLimit: number): void {
+    const normalized = normalizeSpeedLimit(speedLimit);
+    if (this.speedLimitInput) {
+      this.speedLimitInput.value = String(normalized);
+      this.speedLimitInput.setAttribute('aria-valuetext', `${normalized} units per second`);
+    }
+    if (this.speedLimitValue) this.speedLimitValue.textContent = `${normalized} u/s`;
+  }
+
   update(
     telemetry: FlightTelemetry,
     nearest: NearbyTarget | null,
@@ -72,7 +91,8 @@ export class HUDController {
   ): void {
     const speed = telemetry.speed;
     this.speedValue.textContent = `${speed.toFixed(speed < 10 ? 1 : 0)} u/s`;
-    this.speedMeter.style.width = `${clamp01(speed / 43) * 100}%`;
+    this.speedMeter.style.width = `${clamp01(speed / telemetry.maximumSpeed) * 100}%`;
+    this.setSpeedLimit(telemetry.speedLimit);
     this.boostValue.textContent = `${Math.round(telemetry.boostEnergy)}%`;
     this.boostMeter.style.width = `${clamp01(telemetry.boostEnergy / 100) * 100}%`;
     this.autopilotState.hidden = !telemetry.autopilot;
@@ -107,8 +127,26 @@ export class HUDController {
   }
 
   dispose(): void {
+    this.speedLimitInput?.removeEventListener('input', this.onSpeedLimitInput);
     this.markerLayer.remove();
   }
+
+  private configureSpeedLimitControl(speedLimit: number): void {
+    if (this.speedLimitInput) {
+      this.speedLimitInput.min = String(FLIGHT_TUNING.minSpeedLimit);
+      this.speedLimitInput.max = String(FLIGHT_TUNING.maxSpeed);
+      this.speedLimitInput.step = String(FLIGHT_TUNING.speedLimitStep);
+      this.speedLimitInput.addEventListener('input', this.onSpeedLimitInput);
+    }
+    this.setSpeedLimit(speedLimit);
+  }
+
+  private readonly onSpeedLimitInput = (): void => {
+    if (!this.speedLimitInput) return;
+    const speedLimit = normalizeSpeedLimit(Number(this.speedLimitInput.value));
+    this.setSpeedLimit(speedLimit);
+    this.options.onSpeedLimitChange?.(speedLimit);
+  };
 
   private updateMarkers(telemetry: FlightTelemetry, camera: PerspectiveCamera): void {
     for (const { button, target } of this.markers.values()) {

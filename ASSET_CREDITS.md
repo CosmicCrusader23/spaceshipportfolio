@@ -7,7 +7,8 @@ The following assets are source-authored in this repository and created at runti
 - Low-poly scout spacecraft, cockpit, wings, engines, navigation lights, and trails
 - Sun, five destination bodies, project moons, achievement beacons, archive rings, and communications station
 - Star layers, asteroid instances, nebula canvas textures, shooting stars, orbital lines, and solar flares
-- Solar surface, atmosphere/rim, bloom, vignette, scan, radar, reticle, and holographic interface effects
+- Solar surface, atmosphere/rim, bloom, vignette, radar, reticle, and restrained instrument interface effects
+- Instanced laser cores, glow layers, and cosmetic impact flashes
 - Engine hum and interface tones produced with the Web Audio API
 - Compass-style inline favicon and code-native HUD symbols
 
@@ -27,16 +28,10 @@ Source locations: `src/scene/`, `src/shaders/`, `src/audio/`, and `src/styles/`.
 
 The site requests these fonts through Google Fonts and includes robust system fallbacks:
 
-### Orbitron
+### IBM Plex Sans
 
-- Use: display titles and brand lockup
-- Source: <https://fonts.google.com/specimen/Orbitron>
-- License: SIL Open Font License 1.1
-
-### Oxanium
-
-- Use: body copy and readable interface text
-- Source: <https://fonts.google.com/specimen/Oxanium>
+- Use: brand, interface, dialogs, and portfolio content
+- Source: <https://github.com/IBM/plex>
 - License: SIL Open Font License 1.1
 
 ### IBM Plex Mono
@@ -62,6 +57,7 @@ The following OpenAI-generated images are retained as documentation-only visual 
 - `docs/design/concept-desktop.png`
 - `docs/design/concept-panel.png`
 - `docs/design/concept-mobile.png`
+- `docs/design/concept-hud-refined.png`
 
 They guided composition, palette, typography, HUD density, panel anatomy, and responsive controls. The runtime recreates the direction through HTML, CSS, geometry, particles, and shaders rather than embedding the concepts.
 

@@ -89,7 +89,7 @@ export class ContentPanel {
     this.selector.replaceChildren();
     this.body.replaceChildren();
     this.body.append(this.title);
-    this.kicker.textContent = `DESTINATION // ${this.destination.toUpperCase()}`;
+    this.kicker.textContent = `${this.destination[0]!.toUpperCase()}${this.destination.slice(1)}`;
 
     switch (this.destination) {
       case 'home':
@@ -205,7 +205,7 @@ export class ContentPanel {
     this.title.textContent = 'Writing';
     this.body.append(createElement('p', 'content-description', portfolio.writingPlaceholder));
     const links = createElement('div', 'content-links');
-    links.append(this.createLink('Open writing archive', '/posts.html'));
+    links.append(this.createLink('Open writing archive', `${import.meta.env.BASE_URL}posts.html`));
     this.body.append(links);
   }
 

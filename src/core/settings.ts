@@ -1,4 +1,5 @@
 import type { AppSettings, QualityPreset } from './types';
+import { FLIGHT_TUNING, normalizeSpeedLimit } from '../config/tuning';
 
 const STORAGE_KEY = 'cosmic-portfolio-settings-v2';
 const qualityPresets: QualityPreset[] = ['auto', 'low', 'medium', 'high'];
@@ -7,6 +8,7 @@ export const defaultSettings = (): AppSettings => ({
   quality: 'auto',
   sound: false,
   guidedMode: matchMedia('(pointer: coarse)').matches,
+  speedLimit: FLIGHT_TUNING.maxSpeed,
   reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
   reduceCameraMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
   highContrast: false,
@@ -21,6 +23,7 @@ export const loadSettings = (): AppSettings => {
       ...defaults,
       ...parsed,
       quality: qualityPresets.includes(parsed.quality ?? 'auto') ? parsed.quality ?? 'auto' : 'auto',
+      speedLimit: normalizeSpeedLimit(parsed.speedLimit),
       sound: false,
     };
   } catch {
@@ -30,7 +33,11 @@ export const loadSettings = (): AppSettings => {
 
 export const saveSettings = (settings: AppSettings): void => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...settings, sound: false }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      ...settings,
+      speedLimit: normalizeSpeedLimit(settings.speedLimit),
+      sound: false,
+    }));
   } catch {
     // Browsers may disable storage. Settings still work for the current visit.
   }

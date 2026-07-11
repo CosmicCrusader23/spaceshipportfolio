@@ -16,6 +16,7 @@ import { SpaceRenderer } from '../scene/SpaceRenderer';
 import { World } from '../scene/World';
 import { FlightController, findDestinationInteractable } from '../systems/FlightController';
 import { InputController } from '../systems/InputController';
+import { LaserProjectileSystem } from '../systems/LaserProjectileSystem';
 import { ProximitySystem } from '../systems/ProximitySystem';
 import { QualityManager, type ResolvedQuality } from '../systems/QualityManager';
 import { ContentPanel } from '../ui/ContentPanel';
@@ -33,6 +34,7 @@ export class PortfolioApp {
   private readonly loadingScreen = requiredElement<HTMLElement>('loading-screen');
   private readonly introScreen = requiredElement<HTMLElement>('intro-screen');
   private readonly accessiblePortfolio = requiredElement<HTMLElement>('accessible-portfolio');
+  private readonly laserStatus = requiredElement<HTMLOutputElement>('laser-status');
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 520);
   private readonly audio = new AudioManager();
@@ -45,6 +47,7 @@ export class PortfolioApp {
   private input!: InputController;
   private flight!: FlightController;
   private proximity!: ProximitySystem;
+  private projectiles!: LaserProjectileSystem;
   private hud!: HUDController;
   private navigation!: NavigationController;
   private content!: ContentPanel;
@@ -56,6 +59,7 @@ export class PortfolioApp {
   private frameElapsed = 0;
   private lastFrameTime = performance.now();
   private fallbackTimer = 0;
+  private laserFeedbackUntil = 0;
 
   async initialize(): Promise<void> {
     applySettingsClasses(this.settings);
@@ -85,8 +89,14 @@ export class PortfolioApp {
 
     this.setLoadingProgress(72, 'Linking flight and proximity systems…');
     this.input = new InputController(this.canvas);
-    this.flight = new FlightController(this.spacecraft, this.input, this.world.interactables);
+    this.flight = new FlightController(
+      this.spacecraft,
+      this.input,
+      this.world.interactables,
+      this.settings.speedLimit,
+    );
     this.proximity = new ProximitySystem(this.world.interactables);
+    this.projectiles = new LaserProjectileSystem(this.scene, this.spacecraft, this.world.interactables);
 
     this.setLoadingProgress(86, 'Connecting the navigation interface…');
     this.buildInterface();
@@ -107,6 +117,10 @@ export class PortfolioApp {
     this.navigation?.closeAll();
     this.input?.setEnabled(false);
     this.flight?.setPaused(true);
+    this.projectiles?.clear();
+    this.laserFeedbackUntil = 0;
+    this.gameUI.classList.remove('laser-fired');
+    this.laserStatus.value = 'Laser ready';
     document.exitPointerLock?.();
     document.body.classList.remove('interactive-ready', 'dialog-open', 'menu-open');
     document.body.classList.add('fallback-mode');
@@ -117,7 +131,14 @@ export class PortfolioApp {
 
   private buildInterface(): void {
     const destinationTargets = this.world.interactables.filter((target) => target.kind === 'destination');
-    this.hud = new HUDController(destinationTargets, (target) => this.setWaypoint(target, false));
+    this.hud = new HUDController(
+      destinationTargets,
+      (target) => this.setWaypoint(target, false),
+      {
+        speedLimit: this.settings.speedLimit,
+        onSpeedLimitChange: (speedLimit) => this.updateSettings({ speedLimit }),
+      },
+    );
     this.content = new ContentPanel({
       onPauseChange: (paused) => {
         this.flight.setPaused(paused);
@@ -161,8 +182,6 @@ export class PortfolioApp {
       this.updateSettings({ guidedMode: !this.settings.guidedMode });
       if (this.settings.guidedMode && this.waypoint) this.flight.setDestination(this.waypoint, true);
     });
-    requiredElement<HTMLButtonElement>('top-menu-button').addEventListener('dblclick', () => this.navigation.openMenu());
-
     document.querySelectorAll<HTMLButtonElement>('[data-waypoint]').forEach((button) => {
       button.addEventListener('click', () => {
         const destination = button.dataset.waypoint as DestinationId | undefined;
@@ -255,6 +274,10 @@ export class PortfolioApp {
   private updateSettings(changes: Partial<AppSettings>): void {
     const previousQuality = this.settings.quality;
     this.settings = { ...this.settings, ...changes };
+    if (changes.speedLimit !== undefined) {
+      this.settings.speedLimit = this.flight.setSpeedLimit(this.settings.speedLimit);
+      this.hud.setSpeedLimit(this.settings.speedLimit);
+    }
     saveSettings(this.settings);
     applySettingsClasses(this.settings);
     if (previousQuality !== this.settings.quality) this.quality.setPreset(this.settings.quality);
@@ -278,6 +301,7 @@ export class PortfolioApp {
 
   private applyQuality(quality: ResolvedQuality): void {
     this.world?.setQuality(quality);
+    this.projectiles?.setQuality(quality);
     this.renderer?.setQuality(quality);
     this.renderer?.setPostprocessing(this.settings.postprocessing);
   }
@@ -295,6 +319,19 @@ export class PortfolioApp {
 
     let nearest = this.proximity.findNearest(this.spacecraft.root.position);
     this.flight.update(delta, nearest);
+    const weaponsBlocked = document.body.classList.contains('dialog-open')
+      || document.body.classList.contains('menu-open');
+    const firePulse = this.input.consumeFirePulse();
+    const fireRequested = this.input.state.fire || firePulse;
+    const projectileFrame = this.projectiles.update(
+      delta,
+      fireRequested && !weaponsBlocked,
+      this.flight.velocity,
+    );
+    if (projectileFrame.volleysFired > 0) this.laserFeedbackUntil = time + 420;
+    const firingFeedback = time < this.laserFeedbackUntil;
+    this.gameUI.classList.toggle('laser-fired', firingFeedback);
+    this.laserStatus.value = firingFeedback ? 'Firing' : 'Laser ready';
     nearest = this.proximity.findNearest(this.spacecraft.root.position);
     this.nearby = this.proximity.findNearby(this.spacecraft.root.position);
     this.input.canInteract = this.nearby !== null;
@@ -304,6 +341,10 @@ export class PortfolioApp {
     if (this.input.consumeAction('camera')) this.toggleCamera();
     if (this.input.consumeAction('reset')) {
       this.flight.reset();
+      this.projectiles.clear();
+      this.laserFeedbackUntil = 0;
+      this.gameUI.classList.remove('laser-fired');
+      this.laserStatus.value = 'Laser ready';
       this.waypoint = null;
       this.hud.setWaypoint(null);
     }
@@ -369,6 +410,7 @@ export class PortfolioApp {
     this.touchControls?.dispose();
     this.hud?.dispose();
     this.input?.dispose();
+    this.projectiles?.dispose();
     this.audio.dispose();
     this.spacecraft?.dispose();
     this.world?.dispose();

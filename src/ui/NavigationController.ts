@@ -20,6 +20,7 @@ export class NavigationController {
   private readonly mapDialog = requiredElement<HTMLDialogElement>('map-dialog');
   private readonly settingsDialog = requiredElement<HTMLDialogElement>('settings-dialog');
   private readonly qualitySelect = requiredElement<HTMLSelectElement>('quality-select');
+  private readonly menuButton = requiredElement<HTMLButtonElement>('top-menu-button');
   private previousFocus: HTMLElement | null = null;
 
   constructor(
@@ -37,6 +38,7 @@ export class NavigationController {
     this.previousFocus = document.activeElement as HTMLElement | null;
     this.drawer.inert = false;
     this.drawer.setAttribute('aria-hidden', 'false');
+    this.menuButton.setAttribute('aria-expanded', 'true');
     this.scrim.hidden = false;
     document.body.classList.add('menu-open');
     requestAnimationFrame(() => this.drawer.querySelector<HTMLElement>('button')?.focus());
@@ -45,6 +47,7 @@ export class NavigationController {
   closeMenu(): void {
     if (this.drawer.getAttribute('aria-hidden') === 'true') return;
     this.drawer.setAttribute('aria-hidden', 'true');
+    this.menuButton.setAttribute('aria-expanded', 'false');
     this.drawer.inert = true;
     this.scrim.hidden = true;
     document.body.classList.remove('menu-open');
@@ -71,8 +74,8 @@ export class NavigationController {
 
   openSettings(section: 'graphics' | 'accessibility' = 'graphics'): void {
     requiredElement<HTMLElement>('settings-kicker').textContent = section === 'graphics'
-      ? 'SYSTEM // GRAPHICS'
-      : 'SYSTEM // ACCESSIBILITY';
+      ? 'Display'
+      : 'Accessibility';
     this.settingsDialog.showModal();
     setDialogOpenState(true);
     requestAnimationFrame(() => {
@@ -111,7 +114,7 @@ export class NavigationController {
         this.closeMenu();
         this.callbacks.onOpen(destination.id);
       });
-      const fly = createElement('button', undefined, 'Autopilot');
+      const fly = createElement('button', undefined, 'Guide');
       fly.type = 'button';
       fly.addEventListener('click', () => {
         this.closeMenu();

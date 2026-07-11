@@ -14,10 +14,13 @@ const escapeHtml = (value: string): string =>
 const externalAttributes = (url: string): string =>
   url.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : '';
 
+const withBase = (url: string, base: string): string =>
+  url.startsWith('/') && !url.startsWith('//') ? `${base}${url.slice(1)}` : url;
+
 const renderLink = (label: string, url: string): string =>
   `<a href="${escapeHtml(url)}"${externalAttributes(url)}>${escapeHtml(label)}</a>`;
 
-const renderPortfolioFallback = (): string => {
+const renderPortfolioFallback = (base: string): string => {
   const teams = portfolio.teams
     .map((team) => renderLink(team.label, team.url))
     .join(' and ');
@@ -50,7 +53,7 @@ const renderPortfolioFallback = (): string => {
   const writing = portfolio.posts.length
     ? `<ul>${portfolio.posts
         .map(
-          (post) => `<li><a href="${escapeHtml(post.url)}">${escapeHtml(post.title)}</a><time>${escapeHtml(post.date)}</time><p>${escapeHtml(post.description)}</p></li>`,
+          (post) => `<li><a href="${escapeHtml(withBase(post.url, base))}">${escapeHtml(post.title)}</a><time>${escapeHtml(post.date)}</time><p>${escapeHtml(post.description)}</p></li>`,
         )
         .join('')}</ul>`
     : `<p>${escapeHtml(portfolio.writingPlaceholder)}</p>`;
@@ -86,7 +89,7 @@ const renderPortfolioFallback = (): string => {
       <p class="fallback-orbit-label" aria-hidden="true">04</p>
       <h2 id="writing-heading">Writing</h2>
       ${writing}
-      <p><a href="/posts.html">Open the writing archive</a></p>
+      <p><a href="${escapeHtml(`${base}posts.html`)}">Open the writing archive</a></p>
     </section>
     <section id="contact" aria-labelledby="contact-heading">
       <p class="fallback-orbit-label" aria-hidden="true">05</p>
@@ -96,7 +99,7 @@ const renderPortfolioFallback = (): string => {
     <footer><p>${escapeHtml(portfolio.footer)}</p></footer>`;
 };
 
-const renderPosts = (): string => {
+const renderPosts = (base: string): string => {
   if (!portfolio.posts.length) {
     return `<li class="post-empty">${escapeHtml(portfolio.writingPlaceholder)}</li>`;
   }
@@ -105,7 +108,7 @@ const renderPosts = (): string => {
     .map(
       (post) => `
         <li class="post-entry">
-          <a href="${escapeHtml(post.url)}">${escapeHtml(post.title)}</a>
+          <a href="${escapeHtml(withBase(post.url, base))}">${escapeHtml(post.title)}</a>
           <time>${escapeHtml(post.date)}</time>
           <p>${escapeHtml(post.description)}</p>
         </li>`,
@@ -157,28 +160,37 @@ const renderStructuredData = (): string => {
   return `<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>`;
 };
 
-const staticContentPlugin = (): Plugin => ({
-  name: 'portfolio-static-content',
-  transformIndexHtml: {
-    order: 'pre',
-    handler(html, context) {
-      if (context.path.endsWith('/posts.html')) {
-        return html.replace('<!--POSTS_CONTENT-->', renderPosts());
-      }
+const staticContentPlugin = (): Plugin => {
+  let base = '/';
 
-      if (context.path.endsWith('/') || context.path.endsWith('/index.html')) {
-        return html
-          .replace('<!--PORTFOLIO_FALLBACK-->', renderPortfolioFallback())
-          .replace('<!--PORTFOLIO_JSONLD-->', renderStructuredData());
-      }
-
-      return html;
+  return {
+    name: 'portfolio-static-content',
+    configResolved(config) {
+      base = config.base;
     },
-  },
-});
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, context) {
+        if (context.path.endsWith('/posts.html')) {
+          return html.replace('<!--POSTS_CONTENT-->', renderPosts(base));
+        }
+
+        if (context.path.endsWith('/') || context.path.endsWith('/index.html')) {
+          return html
+            .replace('<!--PORTFOLIO_FALLBACK-->', renderPortfolioFallback(base))
+            .replace('<!--PORTFOLIO_JSONLD-->', renderStructuredData());
+        }
+
+        return html;
+      },
+    },
+  };
+};
 
 export default defineConfig({
-  base: '/',
+  // Default GitHub project-site path. The Pages workflow overrides this to `/`
+  // because a custom domain is always served from the domain root.
+  base: '/spaceshipportfolio/',
   plugins: [staticContentPlugin()],
   build: {
     target: 'es2022',

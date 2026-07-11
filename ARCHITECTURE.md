@@ -11,6 +11,8 @@ portfolio.ts
     └── World ────────────────> celestial destinations
 
 InputController ──> FlightController ──> Spacecraft + Camera
+       │                   │
+       └──────────> LaserProjectileSystem
                            │
 World interactables ─> ProximitySystem ─> HUD / ContentPanel
                            │
@@ -34,8 +36,9 @@ Runtime code does not fetch or scrape portfolio content.
 - `SpaceRenderer`: WebGLRenderer, composer, restrained bloom/vignette, resize, disposal
 - `World`: solar system, destinations, instances, procedural environment, interaction registry
 - `Spacecraft`: original ship geometry, anchors, engine effects, disposal
-- `InputController`: keyboard, mouse/pointer lock, touch look, normalized actions
-- `FlightController`: acceleration, damping, boost, braking, orientation, camera, autopilot, collision recovery, reset
+- `InputController`: keyboard, mouse/pointer lock, touch look, normalized actions, and held fire sources
+- `FlightController`: acceleration, damping, persisted cruise-speed limits, boost, braking, orientation, camera, autopilot, collision recovery, reset
+- `LaserProjectileSystem`: bounded instanced bolt/impact pools, cadence, inherited velocity, swept collision, quality, and disposal
 - `ProximitySystem`: nearest/inspectable object selection by surface distance
 - `QualityManager`: device-based presets and sampled-frame-rate downshifts
 - `HUDController`: telemetry, radar state, proximity prompt, projected destination markers
@@ -55,10 +58,11 @@ The animation loop uses a clamped delta and performs:
 3. Find the nearest interaction/collision candidate.
 4. Update flight, boost, damping, autopilot, collision prevention, and reset range.
 5. Recompute proximity and input context.
-6. Consume bounded UI actions such as inspect, map, camera, and reset.
-7. Update the chase/cockpit camera.
-8. Update HUD, audio, and sampled quality.
-9. Render once through the selected graphics path.
+6. Update the bounded projectile pool and swept collision checks.
+7. Consume bounded UI actions such as inspect, map, camera, and reset.
+8. Update the chase/cockpit camera.
+9. Update HUD, audio, and sampled quality.
+10. Render once through the selected graphics path.
 
 High-frequency vectors remain in the simulation layer; the page is not rerendered by a UI framework.
 
@@ -93,8 +97,8 @@ GitHub Pages-friendly query state keeps important locations shareable:
 | Postprocessing | Off | Available | Available | Adaptive |
 | Shadows flag | Off | Off | Enabled for future selective use | Adaptive |
 
-Stars use buffered point layers; asteroids use one `InstancedMesh`; nebulae use small generated canvas textures. The main Three.js application is dynamically imported after the semantic shell. No large model, texture, video, or audio download exists.
+Stars use buffered point layers; asteroids use one `InstancedMesh`; laser cores, glow, and impacts use three bounded instanced pools; nebulae use small generated canvas textures. The main Three.js application is dynamically imported after the semantic shell. No large model, texture, video, or audio download exists.
 
 ## Deployment
 
-`npm run build` produces `dist/`. GitHub Actions runs `npm ci`, checks, tests, builds, and deploys the artifact to GitHub Pages. `public/CNAME` binds the artifact to `portfolio.mycosmic.dev`; no application server or VPS is involved.
+`npm run build` produces a repository-path artifact using `/spaceshipportfolio/`. GitHub Actions runs `npm ci`, checks, tests, builds with `--base=/`, and deploys the root-based artifact required by `portfolio.mycosmic.dev`. The custom domain must be set in the repository's Pages settings; Actions deployments ignore `CNAME` files. No application server or VPS is involved.

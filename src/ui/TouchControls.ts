@@ -4,6 +4,7 @@ import { requiredElement } from '../utils/dom';
 export class TouchControls {
   private readonly joystick = requiredElement<HTMLElement>('touch-joystick');
   private readonly thumb = requiredElement<HTMLElement>('joystick-thumb');
+  private readonly disposers: Array<() => void> = [];
   private joystickPointer: number | null = null;
 
   constructor(
@@ -17,8 +18,9 @@ export class TouchControls {
     this.joystick.addEventListener('pointercancel', this.onJoystickUp);
     this.bindHoldButton('touch-boost', (active) => input.setTouchBoost(active));
     this.bindHoldButton('touch-brake', (active) => input.setTouchBrake(active));
-    requiredElement<HTMLButtonElement>('touch-inspect').addEventListener('click', onInspect);
-    requiredElement<HTMLButtonElement>('touch-camera').addEventListener('click', onCamera);
+    this.bindHoldButton('touch-fire', (active) => input.setTouchFire(active));
+    this.bindClickButton('touch-inspect', onInspect);
+    this.bindClickButton('touch-camera', onCamera);
   }
 
   dispose(): void {
@@ -26,17 +28,33 @@ export class TouchControls {
     this.joystick.removeEventListener('pointermove', this.onJoystickMove);
     this.joystick.removeEventListener('pointerup', this.onJoystickUp);
     this.joystick.removeEventListener('pointercancel', this.onJoystickUp);
+    for (const dispose of this.disposers) dispose();
+    this.input.setTouchFire(false);
   }
 
   private bindHoldButton(id: string, callback: (active: boolean) => void): void {
     const button = requiredElement<HTMLButtonElement>(id);
-    button.addEventListener('pointerdown', (event) => {
+    const activate = (event: PointerEvent): void => {
       button.setPointerCapture(event.pointerId);
       callback(true);
+    };
+    const deactivate = (): void => callback(false);
+    button.addEventListener('pointerdown', activate);
+    button.addEventListener('pointerup', deactivate);
+    button.addEventListener('pointercancel', deactivate);
+    button.addEventListener('lostpointercapture', deactivate);
+    this.disposers.push(() => {
+      button.removeEventListener('pointerdown', activate);
+      button.removeEventListener('pointerup', deactivate);
+      button.removeEventListener('pointercancel', deactivate);
+      button.removeEventListener('lostpointercapture', deactivate);
     });
-    button.addEventListener('pointerup', () => callback(false));
-    button.addEventListener('pointercancel', () => callback(false));
-    button.addEventListener('lostpointercapture', () => callback(false));
+  }
+
+  private bindClickButton(id: string, callback: () => void): void {
+    const button = requiredElement<HTMLButtonElement>(id);
+    button.addEventListener('click', callback);
+    this.disposers.push(() => button.removeEventListener('click', callback));
   }
 
   private readonly onJoystickDown = (event: PointerEvent): void => {

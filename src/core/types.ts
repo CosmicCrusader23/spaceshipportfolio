@@ -35,6 +35,8 @@ export interface NearbyTarget {
 export interface FlightTelemetry {
   position: Vector3;
   speed: number;
+  speedLimit: number;
+  maximumSpeed: number;
   boostEnergy: number;
   autopilot: boolean;
   destination: DestinationId | null;
@@ -51,4 +53,5 @@ export interface AppSettings extends AccessibilitySettings {
   quality: QualityPreset;
   sound: boolean;
   guidedMode: boolean;
+  speedLimit: number;
 }

@@ -14,8 +14,11 @@ export const FLIGHT_TUNING = {
   boostMultiplier: 2.15,
   drag: 0.965,
   brakeDrag: 0.86,
+  minSpeedLimit: 6,
   maxSpeed: 24,
   boostMaxSpeed: 43,
+  speedLimitStep: 1,
+  autopilotSpeedRatio: 0.78,
   angularDamping: 0.86,
   keyboardTurnSpeed: 1.25,
   mouseSensitivity: 0.0018,
@@ -27,6 +30,27 @@ export const FLIGHT_TUNING = {
   autopilotTurnRate: 2.3,
   autopilotThrust: 15,
 } as const;
+
+export interface FlightSpeedCaps {
+  cruise: number;
+  boost: number;
+  autopilot: number;
+}
+
+export const normalizeSpeedLimit = (value: unknown): number => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return FLIGHT_TUNING.maxSpeed;
+  const rounded = Math.round(value / FLIGHT_TUNING.speedLimitStep) * FLIGHT_TUNING.speedLimitStep;
+  return Math.min(FLIGHT_TUNING.maxSpeed, Math.max(FLIGHT_TUNING.minSpeedLimit, rounded));
+};
+
+export const resolveFlightSpeedCaps = (value: unknown): FlightSpeedCaps => {
+  const cruise = normalizeSpeedLimit(value);
+  return {
+    cruise,
+    boost: cruise * (FLIGHT_TUNING.boostMaxSpeed / FLIGHT_TUNING.maxSpeed),
+    autopilot: cruise * FLIGHT_TUNING.autopilotSpeedRatio,
+  };
+};
 
 export const CAMERA_TUNING = {
   chaseOffset: [0, 4.8, 13.5] as const,

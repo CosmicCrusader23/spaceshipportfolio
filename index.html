@@ -9,10 +9,10 @@
       content="Hi! I'm CosmicCrusader [Edwin Chan], a competitive programmer and CTF player from Hong Kong :)"
     />
     <meta name="author" content="Cosmic Crusader" />
-    <meta name="theme-color" content="#030711" />
+    <meta name="theme-color" content="#06080c" />
     <meta name="color-scheme" content="dark" />
     <link rel="canonical" href="https://portfolio.mycosmic.dev/" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='8' fill='%235ff7ff'/%3E%3Cpath d='M50 6v28M50 66v28M6 50h28M66 50h28M19 19l20 20M61 61l20 20M81 19L61 39M39 61L19 81' stroke='%23eafcff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"
@@ -34,7 +34,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Orbitron:wght@500;600;700&amp;family=Oxanium:wght@300;400;500;600&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap"
       rel="stylesheet"
     />
     <!--PORTFOLIO_JSONLD-->
@@ -44,16 +44,12 @@
 
     <div id="app-shell" class="app-shell" aria-label="Interactive solar-system portfolio">
       <canvas id="space-canvas" aria-label="Interactive 3D solar system"></canvas>
-      <div class="cosmic-grain" aria-hidden="true"></div>
 
       <section id="loading-screen" class="loading-screen" aria-live="polite" aria-busy="true">
-        <div class="loader-orbit" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
         <div class="loading-copy">
-          <p class="system-label">SCOUT SYSTEM // INITIALIZING</p>
+          <p class="system-label">Loading interactive portfolio</p>
           <h1>Cosmic Crusader</h1>
-          <p id="loading-status">Preparing the navigation core…</p>
+          <p id="loading-status">Preparing the solar system…</p>
           <div
             id="loading-progress"
             class="loading-progress"
@@ -66,7 +62,7 @@
             <span id="loading-progress-bar"></span>
           </div>
           <div class="loading-controls" aria-label="Controls preview">
-            <span>WASD · FLY</span><span>MOUSE · STEER</span><span>E · INSPECT</span>
+            <span><kbd>WASD</kbd> fly</span><span>Mouse to steer</span><span><kbd>E</kbd> inspect</span>
           </div>
           <button id="loading-fallback" class="text-button" type="button" hidden>
             Continue with the 2D portfolio
@@ -76,11 +72,11 @@
 
       <section id="intro-screen" class="intro-screen" aria-labelledby="intro-title" hidden>
         <div class="intro-content">
-          <p class="system-label">NAVIGATION ONLINE</p>
+          <p class="system-label">Interactive portfolio</p>
           <h2 id="intro-title">Cosmic Crusader</h2>
-          <p class="intro-identity">developer and ctfer</p>
+          <p class="intro-identity">Developer and CTF competitor · Hong Kong</p>
           <p class="intro-summary">
-            Pilot a scout ship through my projects, achievements, writing, and contact network.
+            Fly through a solar system of projects, achievements, writing, and ways to get in touch.
           </p>
           <div class="intro-actions">
             <button id="launch-button" class="primary-button" type="button">
@@ -92,12 +88,11 @@
           </div>
           <button id="skip-intro-button" class="text-button" type="button">Skip intro</button>
         </div>
-        <div class="intro-coordinate" aria-hidden="true">22.3193° N · 114.1694° E</div>
       </section>
 
       <div id="game-ui" class="game-ui" hidden>
         <header class="hud-top">
-          <a href="/?destination=home" class="brand-lockup" data-destination-link="home">
+          <a href="%BASE_URL%?destination=home" class="brand-lockup" data-destination-link="home">
             <span class="brand-compass" aria-hidden="true"></span>
             <span>
               <strong>Cosmic Crusader</strong>
@@ -105,33 +100,50 @@
             </span>
           </a>
           <div class="hud-top-actions">
-            <button class="hud-button guided-indicator" id="guided-toggle" type="button" aria-pressed="false">
-              Guided mode
-            </button>
-            <button class="hud-button" id="top-menu-button" type="button" aria-controls="menu-drawer">
-              Menu <span aria-hidden="true">☰</span>
+            <button class="hud-button" id="top-menu-button" type="button" aria-controls="menu-drawer" aria-expanded="false">
+              <span>Menu</span><i aria-hidden="true"></i>
             </button>
           </div>
         </header>
 
         <aside class="telemetry-panel" aria-label="Flight telemetry">
           <div class="telemetry-row">
-            <span class="telemetry-icon" aria-hidden="true">⌖</span>
+            <span class="telemetry-icon telemetry-location-icon" aria-hidden="true"></span>
             <span><small>Current location</small><strong id="current-location">Deep space</strong></span>
           </div>
           <div class="telemetry-row">
-            <span class="telemetry-icon" aria-hidden="true">↗</span>
+            <span class="telemetry-icon telemetry-destination-icon" aria-hidden="true"></span>
             <span><small>Destination</small><strong id="destination-name">None</strong></span>
           </div>
-          <div class="telemetry-meter">
-            <div><small>Speed</small><strong id="speed-value">0</strong></div>
-            <span class="meter-track"><span id="speed-meter"></span></span>
+          <div class="telemetry-summary">
+            <div>
+              <small>Speed</small>
+              <strong id="speed-value">0.0 u/s</strong>
+              <span class="meter-track" aria-hidden="true"><span id="speed-meter"></span></span>
+            </div>
+            <div>
+              <small>Boost</small>
+              <strong id="boost-value">100%</strong>
+              <span class="meter-track" aria-hidden="true"><span id="boost-meter"></span></span>
+            </div>
           </div>
-          <div class="telemetry-meter">
-            <div><small>Boost</small><strong id="boost-value">100%</strong></div>
-            <span class="meter-track"><span id="boost-meter"></span></span>
+          <div class="speed-control">
+            <div class="speed-control-heading">
+              <label for="speed-limit">Cruise speed</label>
+              <output id="speed-limit-value" for="speed-limit">24 u/s</output>
+            </div>
+            <input
+              id="speed-limit"
+              type="range"
+              min="6"
+              max="24"
+              step="1"
+              value="24"
+              aria-label="Cruise speed limit in units per second"
+            />
+            <div class="speed-control-scale" aria-hidden="true"><span>6</span><span>24</span></div>
           </div>
-          <p id="autopilot-state" class="autopilot-state" hidden>AUTOPILOT ENGAGED</p>
+          <p id="autopilot-state" class="autopilot-state" hidden>Guided flight active</p>
         </aside>
 
         <div id="target-reticle" class="target-reticle" aria-hidden="true">
@@ -139,15 +151,19 @@
         </div>
 
         <div id="nearby-prompt" class="nearby-prompt" hidden>
-          <span class="scan-status">SCANNING</span>
+          <span class="scan-status">Nearby</span>
           <strong id="nearby-name">Projects</strong>
           <span id="nearby-distance">0m</span>
-          <button id="inspect-button" type="button"><kbd>E</kbd> Inspect</button>
+          <button id="inspect-button" type="button"><kbd>E</kbd><span>Inspect</span></button>
+        </div>
+
+        <div class="laser-readout" aria-label="Laser controls">
+          <output id="laser-status">Laser ready</output>
+          <span>Click or <kbd>X</kbd> to fire</span>
         </div>
 
         <aside class="radar" aria-label="Solar-system radar">
           <div class="radar-face">
-            <span class="radar-sweep"></span>
             <span class="radar-ship" aria-hidden="true">▲</span>
             <button class="radar-marker radar-about" data-waypoint="about" aria-label="Set About as destination"></button>
             <button class="radar-marker radar-projects" data-waypoint="projects" aria-label="Set Projects as destination"></button>
@@ -155,15 +171,12 @@
             <button class="radar-marker radar-writing" data-waypoint="writing" aria-label="Set Writing as destination"></button>
             <button class="radar-marker radar-contact" data-waypoint="contact" aria-label="Set Contact as destination"></button>
           </div>
-          <p><span id="radar-destination">NO WAYPOINT</span><span id="radar-distance">—</span></p>
+          <p><span id="radar-destination">No waypoint</span><span id="radar-distance">—</span></p>
         </aside>
 
         <nav class="hud-nav" aria-label="Experience controls">
-          <button id="map-button" type="button"><span aria-hidden="true">◇</span> Map <kbd>M</kbd></button>
-          <button id="nav-menu-button" type="button"><span aria-hidden="true">☰</span> Menu</button>
-          <button id="sound-button" type="button" aria-pressed="false"><span aria-hidden="true">◖</span> Sound</button>
-          <button id="graphics-button" type="button"><span aria-hidden="true">▣</span> Graphics</button>
-          <button id="accessibility-button" type="button"><span aria-hidden="true">◎</span> Accessibility</button>
+          <button id="map-button" type="button"><span class="utility-map-icon" aria-hidden="true"></span>Map <kbd>M</kbd></button>
+          <button id="sound-button" type="button" aria-pressed="false"><span class="utility-sound-icon" aria-hidden="true"></span>Sound</button>
         </nav>
 
         <div id="mobile-controls" class="mobile-controls" aria-label="Touch flight controls">
@@ -171,6 +184,7 @@
             <span id="joystick-thumb"></span>
           </div>
           <div class="touch-actions">
+            <button id="touch-fire" class="touch-fire" type="button" aria-label="Fire laser">Fire</button>
             <button id="touch-boost" type="button">Boost</button>
             <button id="touch-brake" type="button">Brake</button>
             <button id="touch-inspect" type="button">Inspect</button>
@@ -187,6 +201,7 @@
           <span><kbd>Q</kbd>/<kbd>E</kbd> roll</span>
           <span><kbd>Shift</kbd> boost</span>
           <span><kbd>Space</kbd> brake</span>
+          <span>Click/<kbd>X</kbd> fire</span>
           <span><kbd>F</kbd> camera</span>
           <span><kbd>R</kbd> reset</span>
         </div>
@@ -194,14 +209,23 @@
 
       <aside id="menu-drawer" class="menu-drawer" aria-labelledby="menu-title" aria-hidden="true" inert>
         <div class="drawer-header">
-          <div><p class="system-label">SOLAR DIRECTORY</p><h2 id="menu-title">Explore</h2></div>
+          <div><p class="system-label">Portfolio navigation</p><h2 id="menu-title">Explore</h2></div>
           <button class="icon-button" data-close-menu type="button" aria-label="Close menu">×</button>
         </div>
-        <p>Open any section directly, or set it as your flight destination.</p>
+        <p>Open a section directly or let guided flight take you there.</p>
         <nav id="destination-menu" class="destination-menu" aria-label="Portfolio destinations"></nav>
+        <div class="drawer-preferences" aria-label="Experience preferences">
+          <button class="guided-indicator" id="guided-toggle" type="button" aria-pressed="false">
+            <span><strong>Guided flight</strong><small>Automatically steer toward waypoints</small></span>
+            <i aria-hidden="true"></i>
+          </button>
+          <button id="graphics-button" type="button"><span><strong>Display</strong><small>Quality and postprocessing</small></span><i aria-hidden="true">›</i></button>
+          <button id="accessibility-button" type="button"><span><strong>Accessibility</strong><small>Motion and contrast</small></span><i aria-hidden="true">›</i></button>
+        </div>
         <div class="drawer-footer">
-          <button id="reopen-tutorial" class="text-button" type="button">Show controls</button>
-          <button id="open-fallback" class="text-button" type="button">Use 2D portfolio</button>
+          <button id="reopen-tutorial" class="text-button" type="button">Flight controls</button>
+          <button id="open-fallback" class="text-button" type="button">2D portfolio</button>
+          <button id="nav-menu-button" class="text-button" type="button">Close menu</button>
         </div>
       </aside>
       <button id="menu-scrim" class="menu-scrim" type="button" aria-label="Close menu" hidden></button>
@@ -209,7 +233,7 @@
       <dialog id="content-dialog" class="content-dialog" aria-labelledby="content-title">
         <div class="dialog-frame">
           <header class="dialog-header">
-            <p id="content-kicker" class="system-label">DESTINATION // PROFILE</p>
+            <p id="content-kicker" class="system-label">Profile</p>
             <button class="icon-button" data-close-dialog type="button" aria-label="Close information panel">×</button>
           </header>
           <div class="content-layout">
@@ -225,7 +249,7 @@
       <dialog id="map-dialog" class="map-dialog" aria-labelledby="map-title">
         <div class="dialog-frame">
           <header class="dialog-header">
-            <div><p class="system-label">NAVIGATION // SYSTEM MAP</p><h2 id="map-title">Select a destination</h2></div>
+            <div><p class="system-label">Navigation</p><h2 id="map-title">Choose a destination</h2></div>
             <button class="icon-button" data-close-map type="button" aria-label="Close map">×</button>
           </header>
           <div class="system-map" aria-hidden="true">
@@ -243,7 +267,7 @@
       <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
         <form method="dialog" class="dialog-frame">
           <header class="dialog-header">
-            <div><p id="settings-kicker" class="system-label">SYSTEM // SETTINGS</p><h2 id="settings-title">Experience settings</h2></div>
+            <div><p id="settings-kicker" class="system-label">Display</p><h2 id="settings-title">Experience settings</h2></div>
             <button class="icon-button" value="close" type="submit" aria-label="Close settings">×</button>
           </header>
           <div class="settings-grid">
@@ -269,7 +293,7 @@
 
     <main id="accessible-portfolio" class="accessible-portfolio">
       <div class="fallback-topbar">
-        <a class="fallback-brand" href="/">Cosmic Crusader</a>
+        <a class="fallback-brand" href="%BASE_URL%">Cosmic Crusader</a>
         <nav aria-label="Portfolio navigation">
           <a href="#about">About</a><a href="#projects">Projects</a><a href="#achievements">Achievements</a><a href="#writing">Writing</a><a href="#contact">Contact</a>
         </nav>

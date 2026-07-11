@@ -23,6 +23,7 @@ export class Spacecraft {
   readonly root = new Group();
   readonly cockpitAnchor = new Object3D();
   readonly visual = new Group();
+  readonly weaponMuzzles = [new Object3D(), new Object3D()] as const;
 
   private readonly engineGlows: Mesh[] = [];
   private readonly engineLights: PointLight[] = [];
@@ -126,6 +127,13 @@ export class Spacecraft {
       navigation.position.set(side * 2.75, 0.05, 0.5);
       this.visual.add(navigation);
     }
+
+    this.weaponMuzzles.forEach((muzzle, index) => {
+      const side = index === 0 ? -1 : 1;
+      muzzle.name = `${side < 0 ? 'Port' : 'Starboard'} laser muzzle`;
+      muzzle.position.set(side * 1.65, -0.18, -1.15);
+      this.visual.add(muzzle);
+    });
 
     const spineLight = new Mesh(new CylinderGeometry(0.07, 0.07, 2.5, 6), cyan);
     spineLight.rotation.x = Math.PI / 2;

@@ -25,7 +25,7 @@ npm ci
 npm run dev
 ```
 
-The development server uses `http://127.0.0.1:4173/`.
+The development server uses `http://127.0.0.1:4173/spaceshipportfolio/`, matching the repository-path base configured for ordinary GitHub project-site builds.
 
 Useful commands:
 
@@ -34,6 +34,7 @@ npm run check     # TypeScript + ESLint
 npm test          # Unit tests
 npm run build     # Production build in dist/
 npm run preview   # Preview dist/ on 127.0.0.1:4174
+npm run build -- --base=/  # Custom-domain artifact, as used by Pages
 ```
 
 ## Controls
@@ -47,6 +48,7 @@ Desktop:
 - `Q` / `E`: roll; near an inspectable object, `E` inspects instead
 - `Shift`: boost
 - `Space`: brake
+- `X` or primary click: fire twin laser bolts; the first canvas click also captures the pointer
 - `F`: chase/cockpit camera
 - `Enter` or nearby `E`: inspect
 - `M`: solar-system map
@@ -57,7 +59,8 @@ Touch:
 
 - Virtual joystick for thrust and yaw
 - Drag the scene to steer
-- Large Boost, Brake, Inspect, Camera, and Map controls
+- Adjustable cruise-speed slider
+- Large Fire, Boost, Brake, Inspect, Camera, and Map controls
 - Guided mode is enabled by default on coarse-pointer devices
 
 ## Content
@@ -99,7 +102,7 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for system boundaries and frame order.
 
 ## Performance
 
-Low, Medium, High, and Auto presets control pixel ratio, particle counts, asteroid instances, and postprocessing. Auto considers viewport size, pointer type, device pixel ratio, CPU concurrency, and sampled frame rate. Animation work pauses while the tab is hidden, repeating objects are buffered/instanced, and the Three.js application is lazy-loaded after the HTML/CSS shell.
+Low, Medium, High, and Auto presets control pixel ratio, particle counts, asteroid instances, projectile secondary effects, and postprocessing. Auto considers viewport size, pointer type, device pixel ratio, CPU concurrency, and sampled frame rate. Animation work pauses while the tab is hidden, repeating objects and laser effects are pooled/instanced, and the Three.js application is lazy-loaded after the HTML/CSS shell.
 
 ## GitHub Pages deployment — no VPS required
 
@@ -107,18 +110,21 @@ The workflow in `.github/workflows/deploy.yml` checks, tests, builds, and deploy
 
 Repository setup:
 
-1. Push this project to `CosmicCrusader23/cosmic`.
+1. Push this project to `CosmicCrusader23/spaceshipportfolio`.
 2. In GitHub: **Settings → Pages → Build and deployment → Source → GitHub Actions**.
-3. Set the custom domain in GitHub Pages to `portfolio.mycosmic.dev`.
-4. In Cloudflare create:
+3. Recommended: verify `mycosmic.dev` in **Settings → Pages → Verified domains**, then add GitHub's TXT record in Cloudflare. This helps prevent another GitHub account from claiming the domain.
+4. Set the custom domain in GitHub Pages to `portfolio.mycosmic.dev`.
+5. In Cloudflare create:
    - Type: `CNAME`
    - Name: `portfolio`
    - Target: `CosmicCrusader23.github.io`
    - Proxy status: **DNS only** initially
    - TTL: `Auto`
-5. Wait for GitHub to provision the certificate, then enable **Enforce HTTPS**.
+6. Wait for GitHub to provision the certificate, then enable **Enforce HTTPS**.
 
-The built artifact includes `public/CNAME`, which contains `portfolio.mycosmic.dev`. The DNS target must not include the repository name.
+`vite.config.ts` uses `/spaceshipportfolio/` for a normal GitHub project-site build. The deployment workflow intentionally runs Vite with `--base=/`, because the custom domain is served from its own root. Do not remove that workflow override or the deployed asset URLs will point at a nonexistent `/spaceshipportfolio/` directory on the subdomain.
+
+The repository includes `public/CNAME` as a record of the intended host, but GitHub ignores CNAME files when Pages is published by a custom Actions workflow. Set `portfolio.mycosmic.dev` in **Settings → Pages → Custom domain** as described above. The DNS target must not include the repository name.
 
 ## Assets
 

@@ -4,7 +4,13 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { CAMERA_TUNING, FLIGHT_TUNING, WORLD_TUNING } from '../config/tuning';
+import {
+  CAMERA_TUNING,
+  FLIGHT_TUNING,
+  WORLD_TUNING,
+  resolveFlightSpeedCaps,
+  type FlightSpeedCaps,
+} from '../config/tuning';
 import type { DestinationId, FlightTelemetry, Interactable } from '../core/types';
 import type { Spacecraft } from '../scene/Spacecraft';
 import type { InputController } from './InputController';
@@ -31,13 +37,16 @@ export class FlightController {
   private readonly cameraTarget = new Vector3();
   private readonly cameraOffset = new Vector3();
   private readonly cameraLookAhead = new Vector3();
+  private speedCaps: FlightSpeedCaps;
   private elapsed = 0;
 
   constructor(
     private readonly spacecraft: Spacecraft,
     private readonly input: InputController,
     private readonly interactables: readonly Interactable[],
+    speedLimit: number = FLIGHT_TUNING.maxSpeed,
   ) {
+    this.speedCaps = resolveFlightSpeedCaps(speedLimit);
     this.reset();
   }
 
@@ -45,6 +54,8 @@ export class FlightController {
     return {
       position: this.spacecraft.root.position,
       speed: this.velocity.length(),
+      speedLimit: this.speedCaps.cruise,
+      maximumSpeed: this.speedCaps.boost,
       boostEnergy: this.boostEnergy,
       autopilot: this.autopilotTarget !== null,
       destination: this.autopilotTarget?.destination ?? null,
@@ -54,6 +65,14 @@ export class FlightController {
   setPaused(paused: boolean): void {
     this.paused = paused;
     if (paused) this.velocity.multiplyScalar(0.25);
+  }
+
+  setSpeedLimit(speedLimit: number): number {
+    this.speedCaps = resolveFlightSpeedCaps(speedLimit);
+    if (this.velocity.lengthSq() > this.speedCaps.boost * this.speedCaps.boost) {
+      this.velocity.setLength(this.speedCaps.boost);
+    }
+    return this.speedCaps.cruise;
   }
 
   setDestination(target: Interactable, engageAutopilot = false): void {
@@ -123,7 +142,12 @@ export class FlightController {
 
     if (this.spacecraft.root.position.length() > WORLD_TUNING.resetDistance) this.reset();
 
-    const speedRatio = clamp01(this.velocity.length() / FLIGHT_TUNING.maxSpeed);
+    const activeMaximumSpeed = this.autopilotTarget
+      ? this.speedCaps.autopilot
+      : this.input.state.boost && this.boostEnergy > 0
+        ? this.speedCaps.boost
+        : this.speedCaps.cruise;
+    const speedRatio = clamp01(this.velocity.length() / activeMaximumSpeed);
     const thrusting = this.input.state.forward || this.input.state.touchThrust > 0.08 || this.autopilotTarget;
     const targetPower = thrusting ? 0.35 + speedRatio * 0.65 : 0.12 + speedRatio * 0.25;
     this.enginePower += (targetPower - this.enginePower) * dampFactor(7, delta);
@@ -186,7 +210,7 @@ export class FlightController {
     if (boosting) this.boostEnergy = Math.max(0, this.boostEnergy - FLIGHT_TUNING.boostDrain * delta);
     else this.boostEnergy = Math.min(100, this.boostEnergy + FLIGHT_TUNING.boostRecharge * delta);
 
-    const maxSpeed = boosting ? FLIGHT_TUNING.boostMaxSpeed : FLIGHT_TUNING.maxSpeed;
+    const maxSpeed = boosting ? this.speedCaps.boost : this.speedCaps.cruise;
     if (this.velocity.lengthSq() > maxSpeed * maxSpeed) this.velocity.setLength(maxSpeed);
     if (this.input.state.brake) this.velocity.multiplyScalar(Math.pow(FLIGHT_TUNING.brakeDrag, delta * 60));
   }
@@ -208,7 +232,7 @@ export class FlightController {
     this.forward.set(0, 0, -1).applyQuaternion(this.spacecraft.root.quaternion);
     const approach = clamp01((distance - arrivalDistance) / 24);
     this.velocity.addScaledVector(this.forward, FLIGHT_TUNING.autopilotThrust * Math.max(0.22, approach) * delta);
-    if (this.velocity.length() > FLIGHT_TUNING.maxSpeed * 0.78) this.velocity.setLength(FLIGHT_TUNING.maxSpeed * 0.78);
+    if (this.velocity.length() > this.speedCaps.autopilot) this.velocity.setLength(this.speedCaps.autopilot);
     this.boostEnergy = Math.min(100, this.boostEnergy + FLIGHT_TUNING.boostRecharge * delta);
   }
 
