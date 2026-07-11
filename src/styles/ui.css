@@ -1634,6 +1634,7 @@
   margin: 0.28rem 0 0;
   cursor: pointer;
   accent-color: var(--cyan);
+  touch-action: none;
 }
 
 #speed-limit::-webkit-slider-runnable-track {
@@ -2435,7 +2436,20 @@
 
   #touch-boost { grid-column: 1; grid-row: 1; }
   #touch-brake { grid-column: 1; grid-row: 2; }
-  #touch-inspect { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+
+  #touch-inspect {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+    width: 62px;
+    min-width: 62px;
+    height: 112px;
+    min-height: 112px;
+    border-radius: var(--radius-sm);
+    border-color: rgba(245, 180, 85, 0.42);
+    background: rgba(245, 180, 85, 0.12);
+    color: var(--amber);
+  }
 
   .touch-utility {
     bottom: 132px;

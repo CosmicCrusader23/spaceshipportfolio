@@ -128,6 +128,8 @@ export class HUDController {
 
   dispose(): void {
     this.speedLimitInput?.removeEventListener('input', this.onSpeedLimitInput);
+    this.speedLimitInput?.removeEventListener('pointerdown', this.onSpeedLimitPointer);
+    this.speedLimitInput?.removeEventListener('pointermove', this.onSpeedLimitPointer);
     this.markerLayer.remove();
   }
 
@@ -137,6 +139,8 @@ export class HUDController {
       this.speedLimitInput.max = String(FLIGHT_TUNING.maxSpeed);
       this.speedLimitInput.step = String(FLIGHT_TUNING.speedLimitStep);
       this.speedLimitInput.addEventListener('input', this.onSpeedLimitInput);
+      this.speedLimitInput.addEventListener('pointerdown', this.onSpeedLimitPointer);
+      this.speedLimitInput.addEventListener('pointermove', this.onSpeedLimitPointer);
     }
     this.setSpeedLimit(speedLimit);
   }
@@ -144,9 +148,28 @@ export class HUDController {
   private readonly onSpeedLimitInput = (): void => {
     if (!this.speedLimitInput) return;
     const speedLimit = normalizeSpeedLimit(Number(this.speedLimitInput.value));
+    this.applySpeedLimit(speedLimit);
+  };
+
+  private readonly onSpeedLimitPointer = (event: PointerEvent): void => {
+    if (!this.speedLimitInput) return;
+    if (event.type === 'pointermove' && event.buttons !== 1) return;
+    event.preventDefault();
+    if (event.type === 'pointerdown') this.speedLimitInput.setPointerCapture(event.pointerId);
+    const rect = this.speedLimitInput.getBoundingClientRect();
+    const ratio = clamp01((event.clientX - rect.left) / Math.max(1, rect.width));
+    const min = FLIGHT_TUNING.minSpeedLimit;
+    const max = FLIGHT_TUNING.maxSpeed;
+    const step = FLIGHT_TUNING.speedLimitStep;
+    const speedLimit = normalizeSpeedLimit(min + Math.round(((max - min) * ratio) / step) * step);
+    this.speedLimitInput.value = String(speedLimit);
+    this.applySpeedLimit(speedLimit);
+  };
+
+  private applySpeedLimit(speedLimit: number): void {
     this.setSpeedLimit(speedLimit);
     this.options.onSpeedLimitChange?.(speedLimit);
-  };
+  }
 
   private updateMarkers(telemetry: FlightTelemetry, camera: PerspectiveCamera): void {
     for (const { button, target } of this.markers.values()) {

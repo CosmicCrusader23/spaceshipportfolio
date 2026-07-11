@@ -160,10 +160,7 @@ export class InputController {
       case 'ArrowUp': this.state.pitchUp = true; event.preventDefault(); break;
       case 'ArrowDown': this.state.pitchDown = true; event.preventDefault(); break;
       case 'KeyQ': this.state.rollLeft = true; break;
-      case 'KeyE':
-        if (this.canInteract) this.actions.add('interact');
-        else this.state.rollRight = true;
-        break;
+      case 'KeyE': this.state.rollRight = true; break;
       case 'Enter': this.actions.add('interact'); break;
       case 'ShiftLeft':
       case 'ShiftRight': this.state.boost = true; break;

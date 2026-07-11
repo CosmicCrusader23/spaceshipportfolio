@@ -99,4 +99,18 @@ describe('flight speed limits', () => {
 
     spacecraft.dispose();
   });
+
+  it('clamps immediately when the cruise speed limit is lowered', () => {
+    const spacecraft = new Spacecraft();
+    const input = createInput();
+    const flight = new FlightController(spacecraft, input, [createTarget()], 24);
+
+    flight.velocity.set(20, 0, 0);
+
+    expect(flight.setSpeedLimit(8)).toBe(8);
+    expect(flight.telemetry.speedLimit).toBe(8);
+    expect(flight.telemetry.speed).toBeLessThanOrEqual(8);
+
+    spacecraft.dispose();
+  });
 });

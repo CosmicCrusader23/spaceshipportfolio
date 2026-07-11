@@ -69,8 +69,11 @@ export class FlightController {
 
   setSpeedLimit(speedLimit: number): number {
     this.speedCaps = resolveFlightSpeedCaps(speedLimit);
-    if (this.velocity.lengthSq() > this.speedCaps.boost * this.speedCaps.boost) {
-      this.velocity.setLength(this.speedCaps.boost);
+    const activeMaximumSpeed = this.input.state.boost && this.boostEnergy > 0
+      ? this.speedCaps.boost
+      : this.speedCaps.cruise;
+    if (this.velocity.lengthSq() > activeMaximumSpeed * activeMaximumSpeed) {
+      this.velocity.setLength(activeMaximumSpeed);
     }
     return this.speedCaps.cruise;
   }
